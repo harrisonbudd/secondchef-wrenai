@@ -1,0 +1,15 @@
+{
+  "$schema": "https://railway.app/railway.schema.json",
+  "build": {
+    "builder": "DOCKERFILE"
+  },
+  "deploy": {
+    "numReplicas": 1,
+    "sleepApplication": false,
+    "restartPolicyType": "ON_FAILURE"
+  },
+  "variables": {
+    "RAILWAY_PROJECT_NAME": "SecondChef v6",
+    "WREN_INTEGRATION": "secondchef"
+  }
+}

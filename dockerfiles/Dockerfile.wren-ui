@@ -1,0 +1,45 @@
+# Wren UI Frontend for SecondChef WrenAI Integration
+FROM ghcr.io/canner/wren-ui:0.31.1
+
+# Set environment variables for Railway deployment
+ENV WREN_UI_PORT=3000
+ENV DB_TYPE=postgresql
+ENV NODE_ENV=production
+
+# SecondChef Integration specific settings
+ENV PROJECT_NAME=SecondChef
+ENV INTEGRATION_TYPE=business-intelligence
+
+# Service endpoints (Railway will resolve these automatically)
+ENV WREN_ENGINE_ENDPOINT=http://wren-engine:8080
+ENV WREN_AI_ENDPOINT=http://wren-ai-service:5555
+ENV IBIS_SERVER_ENDPOINT=http://ibis-server:8000
+
+# Product configuration
+ENV WREN_PRODUCT_VERSION=0.27.0
+ENV WREN_ENGINE_VERSION=0.18.3
+ENV WREN_AI_SERVICE_VERSION=0.27.1
+ENV WREN_UI_VERSION=0.31.1
+ENV EXPERIMENTAL_ENGINE_RUST_VERSION=false
+
+# Create data directory with proper permissions
+RUN mkdir -p /app/data && \
+    chmod 755 /app/data && \
+    chown -R nextjs:nodejs /app/data 2>/dev/null || \
+    chown -R 1000:1000 /app/data 2>/dev/null || true
+
+# Expose port for Railway
+EXPOSE 3000
+
+# Health check optimized for Next.js application
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD curl -f http://localhost:3000/api/health || \
+      curl -f http://localhost:3000/_next/static/health || \
+      curl -f http://localhost:3000/ || \
+      exit 1
+
+# Use default entrypoint from base image
+# Railway will automatically handle:
+# - DATABASE_URL injection from existing Postgres service
+# - Port mapping and public domain assignment
+# - Environment variable resolution for service communication

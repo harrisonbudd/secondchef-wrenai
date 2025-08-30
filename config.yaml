@@ -1,0 +1,329 @@
+# =============================================================================
+# SecondChef WrenAI Integration Configuration
+# =============================================================================
+# Optimized for food delivery and restaurant business intelligence
+
+# LLM Configuration with GPT-5 for SecondChef Analysis
+type: llm
+provider: litellm_llm
+timeout: 120
+models:
+  # GPT-5 Models (Primary) - Best for complex SecondChef data analysis
+  - alias: default
+    model: gpt-5-2025-08-07
+    context_window_size: 380000
+    kwargs:
+      max_completion_tokens: 4096
+      n: 1
+      seed: 0
+      reasoning_effort: minimal
+      # Optimized for business intelligence queries
+      temperature: 0.1
+  - model: gpt-5-mini-2025-08-07
+    context_window_size: 380000
+    kwargs:
+      max_completion_tokens: 4096
+      n: 1
+      seed: 0
+      reasoning_effort: minimal
+      temperature: 0.1
+  # Fallback Models
+  - model: gpt-4o
+    context_window_size: 128000
+    kwargs:
+      max_tokens: 4096
+      n: 1
+      seed: 0
+      temperature: 0
+
+---
+# Embedder Configuration for SecondChef Domain Knowledge
+type: embedder
+provider: litellm_embedder
+models:
+  - model: text-embedding-3-large
+    alias: default
+    timeout: 120
+    # Optimized for food industry terminology
+    dimensions: 3072
+
+---
+# Wren UI Engine Configuration (SecondChef Integration)
+type: engine
+provider: wren_ui
+endpoint: http://wren-ui:3000
+# Custom timeout for SecondChef database queries
+timeout: 60
+
+---
+# Ibis Engine Configuration (Data Transformation)
+type: engine
+provider: wren_ibis
+endpoint: http://ibis-server:8000
+timeout: 45
+
+---
+# Qdrant Vector Database Configuration
+type: document_store
+provider: qdrant
+location: http://qdrant:6333
+embedding_model_dim: 3072
+timeout: 120
+# Force recreate index for fresh SecondChef data indexing
+recreate_index: true
+# SecondChef specific collections
+collection_config:
+  distance: "Cosine"
+  vector_size: 3072
+
+---
+# Processing Pipeline Configuration for SecondChef Business Intelligence
+type: pipeline
+pipes:
+  # Data Indexing Pipelines for SecondChef Schema
+  - name: db_schema_indexing
+    embedder: litellm_embedder.default
+    document_store: qdrant
+    # Focus on food delivery schema patterns
+    schema_focus: ["orders", "customers", "restaurants", "menus", "delivery"]
+    
+  - name: historical_question_indexing
+    embedder: litellm_embedder.default
+    document_store: qdrant
+    # Pre-populate with common food business questions
+    business_domain: "food_delivery"
+    
+  - name: table_description_indexing
+    embedder: litellm_embedder.default
+    document_store: qdrant
+    # Enhanced descriptions for SecondChef tables
+    domain_context: "restaurant_management"
+    
+  - name: sql_pairs_indexing
+    document_store: qdrant
+    embedder: litellm_embedder.default
+    # Common SecondChef query patterns
+    query_patterns: ["revenue_analysis", "customer_analytics", "order_trends"]
+    
+  - name: instructions_indexing
+    embedder: litellm_embedder.default
+    document_store: qdrant
+    # SecondChef specific business rules
+    business_rules: true
+    
+  - name: project_meta_indexing
+    document_store: qdrant
+    # SecondChef project metadata
+    project_type: "food_delivery_platform"
+
+  # Retrieval Pipelines Optimized for Food Industry
+  - name: db_schema_retrieval
+    llm: litellm_llm.default
+    embedder: litellm_embedder.default
+    document_store: qdrant
+    # Enhanced retrieval for food industry terms
+    industry_focus: "food_service"
+    
+  - name: historical_question_retrieval
+    embedder: litellm_embedder.default
+    document_store: qdrant
+    # Higher similarity threshold for business questions
+    similarity_threshold: 0.85
+    
+  - name: sql_pairs_retrieval
+    document_store: qdrant
+    embedder: litellm_embedder.default
+    llm: litellm_llm.default
+    # Optimized for SecondChef query patterns
+    max_results: 15
+    
+  - name: instructions_retrieval
+    embedder: litellm_embedder.default
+    document_store: qdrant
+    # Business rule retrieval
+    rule_based: true
+    
+  - name: sql_functions_retrieval
+    engine: wren_ibis
+    document_store: qdrant
+    # Food industry specific functions
+    function_categories: ["date_analysis", "aggregation", "financial"]
+
+  # SQL Generation Pipelines for SecondChef Analytics
+  - name: sql_generation
+    llm: litellm_llm.default
+    engine: wren_ui
+    document_store: qdrant
+    # Optimized for business intelligence queries
+    query_type: "business_analytics"
+    
+  - name: sql_correction
+    llm: litellm_llm.default
+    engine: wren_ui
+    document_store: qdrant
+    # Enhanced error handling for complex food industry queries
+    max_retries: 5
+    
+  - name: followup_sql_generation
+    llm: litellm_llm.default
+    engine: wren_ui
+    document_store: qdrant
+    # Context-aware follow-up questions
+    context_preservation: true
+    
+  - name: sql_regeneration
+    llm: litellm_llm.default
+    engine: wren_ui
+    # Smart regeneration for SecondChef data patterns
+    pattern_learning: true
+    
+  - name: sql_generation_reasoning
+    llm: litellm_llm.default
+    # Enhanced reasoning for business decisions
+    reasoning_depth: "detailed"
+    
+  - name: followup_sql_generation_reasoning
+    llm: litellm_llm.default
+    # Business context reasoning
+    business_context: "food_delivery"
+    
+  - name: sql_tables_extraction
+    llm: litellm_llm.default
+    # Smart table detection for SecondChef schema
+    schema_intelligence: true
+
+  # Business Intelligence Specific Pipelines
+  - name: sql_answer
+    llm: litellm_llm.default
+    # Enhanced answer formatting for business users
+    output_format: "business_friendly"
+    
+  - name: question_recommendation
+    llm: litellm_llm.default
+    # SecondChef specific question suggestions
+    domain_questions: "food_delivery_analytics"
+    
+  - name: question_recommendation_sql_generation
+    llm: litellm_llm.default
+    engine: wren_ui
+    document_store: qdrant
+    # Pre-built analytics queries
+    template_queries: true
+    
+  - name: sql_question_generation
+    llm: litellm_llm.default
+    # Generate business-relevant questions
+    business_focus: true
+
+  # Analysis and Insight Pipelines
+  - name: semantics_description
+    llm: litellm_llm.default
+    # Food industry semantic understanding
+    domain_knowledge: "restaurant_operations"
+    
+  - name: relationship_recommendation
+    llm: litellm_llm.default
+    # Smart relationship detection for SecondChef data
+    relationship_patterns: ["customer_orders", "restaurant_menus", "delivery_routes"]
+    
+  - name: intent_classification
+    llm: litellm_llm.default
+    embedder: litellm_embedder.default
+    document_store: qdrant
+    # Business intent understanding
+    intent_categories: ["revenue", "customer", "operations", "inventory"]
+    
+  - name: preprocess_sql_data
+    llm: litellm_llm.default
+    # Data preprocessing for food industry metrics
+    metrics_focus: ["revenue", "orders", "customers", "inventory"]
+
+  # Visualization and Reporting
+  - name: chart_generation
+    llm: litellm_llm.default
+    # Business-appropriate chart suggestions
+    chart_types: ["revenue_trends", "customer_analytics", "operational_metrics"]
+    
+  - name: chart_adjustment
+    llm: litellm_llm.default
+    # Smart chart modifications for business presentation
+    presentation_ready: true
+
+  # User Assistance
+  - name: misleading_assistance
+    llm: litellm_llm.default
+    # Enhanced guidance for business users
+    user_type: "business_analyst"
+    
+  - name: data_assistance
+    llm: litellm_llm.default
+    # SecondChef data structure guidance
+    schema_assistance: true
+    
+  - name: user_guide_assistance
+    llm: litellm_llm.default
+    # Food industry specific guidance
+    industry_help: "food_service"
+
+  # Execution Pipeline
+  - name: sql_executor
+    engine: wren_ui
+    # Optimized execution for SecondChef database
+    execution_optimization: true
+
+---
+# SecondChef Specific Settings
+settings:
+  # Documentation
+  doc_endpoint: https://docs.getwren.ai
+  is_oss: true
+  
+  # SecondChef Integration Settings
+  project_domain: food_delivery
+  business_type: restaurant_platform
+  data_focus: ["orders", "customers", "revenue", "inventory"]
+  
+  # Engine Configuration
+  engine_timeout: 45
+  
+  # Indexing Settings Optimized for SecondChef
+  column_indexing_batch_size: 75
+  table_retrieval_size: 15
+  table_column_retrieval_size: 150
+  
+  # Feature Flags for Business Intelligence
+  allow_intent_classification: true
+  allow_sql_generation_reasoning: true
+  allow_sql_functions_retrieval: true
+  enable_column_pruning: true
+  
+  # Enhanced Retry Settings for Complex Queries
+  max_sql_correction_retries: 5
+  
+  # Cache Settings for Performance
+  query_cache_maxsize: 2000
+  query_cache_ttl: 7200
+  
+  # Observability
+  langfuse_host: https://cloud.langfuse.com
+  langfuse_enable: false
+  logging_level: INFO
+  development: false
+  
+  # SecondChef Optimized Similarity Thresholds
+  historical_question_retrieval_similarity_threshold: 0.85
+  sql_pairs_similarity_threshold: 0.75
+  sql_pairs_retrieval_max_size: 15
+  instructions_similarity_threshold: 0.7
+  instructions_top_k: 12
+  
+  # Business Intelligence Enhancements
+  enable_business_context: true
+  revenue_analysis_optimization: true
+  customer_analytics_enhancement: true
+  operational_metrics_focus: true
+  
+  # SecondChef Specific Query Optimizations
+  food_industry_terminology: true
+  restaurant_metrics_templates: true
+  delivery_analytics_support: true

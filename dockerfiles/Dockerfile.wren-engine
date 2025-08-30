@@ -1,0 +1,23 @@
+# Wren Engine for SecondChef WrenAI Integration
+FROM ghcr.io/canner/wren-engine:0.18.3
+
+# Set environment variables for Railway deployment
+ENV WREN_ENGINE_PORT=8080
+ENV WREN_ENGINE_SQL_PORT=7432
+
+# Create necessary directories with proper permissions
+RUN mkdir -p /usr/src/app/etc /usr/src/app/data && \
+    chown -R wren:wren /usr/src/app/etc /usr/src/app/data 2>/dev/null || \
+    chown -R 1000:1000 /usr/src/app/etc /usr/src/app/data 2>/dev/null || true
+
+# Expose ports for Railway
+EXPOSE 8080 7432
+
+# Health check optimized for Railway with longer startup time
+HEALTHCHECK --interval=30s --timeout=15s --start-period=90s --retries=5 \
+  CMD curl -f http://localhost:8080/v1/health || \
+      curl -f http://localhost:8080/health || \
+      exit 1
+
+# Use default entrypoint from base image
+# Railway will automatically handle port mapping and networking

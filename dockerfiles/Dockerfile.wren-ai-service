@@ -1,0 +1,29 @@
+# Wren AI Service for SecondChef WrenAI Integration
+FROM ghcr.io/canner/wren-ai-service:0.27.1
+
+# Set environment variables for Railway deployment
+ENV PYTHONUNBUFFERED=1
+ENV CONFIG_PATH=/app/config.yaml
+ENV WREN_AI_SERVICE_PORT=5555
+
+# Copy SecondChef-specific configuration
+COPY config.yaml /app/config.yaml
+
+# Create data directory with proper permissions
+RUN mkdir -p /app/data && \
+    chmod 755 /app/data && \
+    chown -R app:app /app/data 2>/dev/null || \
+    chown -R 1000:1000 /app/data 2>/dev/null || true
+
+# Expose port for Railway
+EXPOSE 5555
+
+# Health check optimized for AI service startup time
+HEALTHCHECK --interval=45s --timeout=15s --start-period=120s --retries=3 \
+  CMD curl -f http://localhost:5555/health || \
+      curl -f http://localhost:5555/v1/health || \
+      python -c "import requests; requests.get('http://localhost:5555/health')" || \
+      exit 1
+
+# Use default entrypoint from base image
+# Railway will automatically inject environment variables
